@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HerbalLink - Leaf Scanner</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(rgba(0, 80, 40, 0.7), rgba(0, 80, 40, 0.7)),
+        url('https://cdn.pixabay.com/photo/2020/05/27/15/15/ayurveda-5222112_1280.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .info-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: rgba(255, 255, 255, 0.8);
+      color: #065f46;
+      padding: 10px;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .scrolling-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll-left 30s linear infinite;
+    }
+
+    @keyframes scroll-left {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      z-index: 2;
+    }
+
+    h1 {
+      color: #166534;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      margin: 15px 0;
+      padding: 10px;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      background-color: #f9f9f9;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    img {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      margin: 15px 0;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      display: none;
+    }
+
+    button {
+      background-color: #22c55e;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #15803d;
+    }
+
+    .result {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .label {
+      font-weight: bold;
+      color: #065f46;
+    }
+
+    .value {
+      margin-bottom: 10px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="info-banner">
+    <div class="scrolling-text">
+      🌿 Tulsi (Holy Basil) boosts immunity and treats respiratory disorders | 🍃 Neem helps purify blood and treats skin conditions | 🌿 Aloe Vera soothes skin burns and aids digestion | 🍂 Brahmi improves memory and reduces stress | 🌱 Ashwagandha enhances energy and combats anxiety |
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>🌿 HerbalLink - Leaf Scanner</h1>
+
+    <input type="file" id="leafInput" accept="image/*" />
+    <div>
+      <img id="leafPreview" src="" alt="Leaf Preview" />
+    </div>
+
+    <button onclick="uploadImage()">Upload Image</button>
+
+    <div class="result" id="resultBox" style="display: none;">
+      <p class="label">🌱 Leaf Identified:</p>
+      <p class="value" id="leafName"></p>
+
+      <p class="label">🩺 Medicinal Uses:</p>
+      <p class="value" id="leafUses"></p>
+    </div>
+  </div>
+
+  <script>
+    const leafInput = document.getElementById("leafInput");
+    const leafPreview = document.getElementById("leafPreview");
+    const resultBox = document.getElementById("resultBox");
+    const leafName = document.getElementById("leafName");
+    const leafUses = document.getElementById("leafUses");
+
+    leafInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          leafPreview.src = e.target.result;
+          leafPreview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+        resultBox.style.display = "none";
+      }
+    });
+
+    function uploadImage() {
+      const file = leafInput.files[0];
+      if (!file) {
+        alert("Please upload a leaf image first!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      fetch("http://localhost:5000/predict-leaf", {
+        method: "POST",
+        body: formData,
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          leafName.textContent = data.leaf_name;
+          leafUses.textContent = data.uses;
+          resultBox.style.display = "block";
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("Something went wrong while uploading the image.");
+        });
+    }
+  </script>
+
+</body>
+</html>
